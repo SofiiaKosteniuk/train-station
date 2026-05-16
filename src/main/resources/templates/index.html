@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Інформаційна Система Вокзалу</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #003566;
+            --primary-light: #000814;
+            --accent: #ffc300;
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --text: #1c2541;
+            --danger: #e63946;
+            --success: #198754;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg); color: var(--text); margin: 0; padding: 0;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white; padding: 25px 40px; display: flex; align-items: center;
+            justify-content: space-between; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        header h1 { margin: 0; font-size: 24px; display: flex; align-items: center; gap: 15px; font-weight: 600; }
+        header h1 i { color: var(--accent); }
+        .badge { background: var(--accent); color: var(--primary-light); padding: 6px 16px; border-radius: 30px; font-weight: bold; font-size: 14px; }
+
+        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+
+        /* НАВІГАЦІЯ: Всі вкладки абсолютно однакової ширини */
+        .menu-navigation {
+            display: flex; background: var(--primary); border-radius: 12px 12px 0 0; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .menu-item {
+            flex: 1; text-align: center; padding: 18px 10px; color: #cbd5e1; text-decoration: none;
+            font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center;
+            gap: 10px; transition: all 0.3s ease; border-bottom: 4px solid transparent;
+        }
+        .menu-item:hover { background: rgba(255,255,255,0.05); color: white; }
+        .menu-item.active {
+            background: var(--card); color: var(--primary); border-bottom: 4px solid var(--accent); font-weight: 700;
+        }
+
+        .menu-content {
+            background: var(--card); border-radius: 0 0 12px 12px; padding: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); margin-bottom: 30px;
+        }
+
+        .action-card h2 { margin-top: 0; font-size: 20px; color: var(--primary); display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+
+        /* ФОРМА ПІД ЛІНІЙКУ: Все строго в один горизонтальний ряд */
+        .form-inline { display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap; }
+        .form-grid-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr) auto;
+            gap: 15px;
+            align-items: flex-end;
+            width: 100%;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+
+        label { font-size: 12px; font-weight: 700; color: #4a5568; text-transform: uppercase; letter-spacing: 0.5px; }
+        input { padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 15px; background: #f8fafc; width: 100%; box-sizing: border-box; }
+        input:focus { outline: none; border-color: var(--primary); background: white; }
+
+        button, .btn {
+            padding: 12px 24px; border: none; border-radius: 8px; font-weight: bold; font-size: 15px;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 47px; box-sizing: border-box;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; width: 100%; }
+
+        .board-title { font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .table-wrapper { background: #ffffff; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.02); }
+
+        /* ТАБЛИЦЯ ТАБЛО */
+        .train-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .train-table th { background-color: #f1f5f9; color: #475569; font-weight: 600; font-size: 13px; text-transform: uppercase; padding: 16px; border-bottom: 2px solid #e2e8f0; }
+        .train-table td { padding: 18px 16px; border-bottom: 1px solid #f1f5f9; font-size: 15px; vertical-align: middle; }
+        .train-table tbody tr:hover { background-color: #f8fafc; }
+
+        .train-badge { font-weight: bold; color: white; background: var(--primary); padding: 6px 14px; border-radius: 6px; font-family: monospace; font-size: 15px; }
+        .route-text { font-weight: 600; color: var(--primary-light); display: flex; align-items: center; gap: 8px; }
+        .route-arrow { color: var(--accent); font-size: 14px; }
+        .time-dep { font-weight: 700; color: #0f172a; }
+        .time-arr { font-weight: 500; color: #64748b; }
+
+        .btn-delete { background: none; border: none; color: var(--danger); cursor: pointer; padding: 6px; border-radius: 6px; height: auto; }
+        .btn-delete:hover { background: #fef2f2; }
+
+        .error-alert { background: #fff5f5; border-left: 4px solid var(--danger); color: #c53030; padding: 15px; border-radius: 6px; margin-bottom: 20px; font-weight: 500; }
+        .no-data { text-align: center; padding: 50px !important; color: #94a3b8; font-style: italic; }
+        .no-data i { font-size: 45px; display: block; margin-bottom: 12px; color: #cbd5e1; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1><i class="fa-solid fa-train"></i> Електронне табло пасажирських поїздів</h1>
+    <div class="badge">Варіант 15</div>
+</header>
+
+<div class="container">
+
+    <nav class="menu-navigation">
+        <a th:href="@{/(tab='all')}" class="menu-item" th:classappend="${activeTab == 'all' ? 'active' : ''}">
+            <i class="fa-solid fa-list-ul"></i> Всі поїзди
+        </a>
+        <a th:href="@{/(tab='number')}" class="menu-item" th:classappend="${activeTab == 'number' ? 'active' : ''}">
+            <i class="fa-solid fa-ticket"></i> Пошук за номером
+        </a>
+        <a th:href="@{/(tab='destination')}" class="menu-item" th:classappend="${activeTab == 'destination' ? 'active' : ''}">
+            <i class="fa-solid fa-map-location-dot"></i> Пошук за станцією призначення
+        </a>
+        <a th:href="@{/(tab='add')}" class="menu-item" th:classappend="${activeTab == 'add' ? 'active' : ''}">
+            <i class="fa-solid fa-folder-plus"></i> Введення нових даних
+        </a>
+    </nav>
+
+    <div class="menu-content">
+
+        <div th:if="${param.error}" class="error-alert">
+            <i class="fa-solid fa-triangle-exclamation"></i> Помилка! Будь ласка, перевірте правильність заповнення полів форми.
+        </div>
+
+        <div th:if="${activeTab == 'all'}" style="display: flex; align-items: center; gap: 15px; background: #e0f2fe; border-left: 5px solid #0284c7; padding: 15px 20px; border-radius: 8px;">
+            <i class="fa-solid fa-circle-info" style="color: #0284c7; font-size: 20px;"></i>
+            <div>
+                <h4 style="margin: 0; color: #0369a1; font-size: 16px; font-weight: 700;">Режим перегляду: Повний розклад рейсів</h4>
+                <p style="margin: 5px 0 0 0; color: #0c4a6e; font-size: 14px;">Нижче відображаються всі поїзди, які наразі зареєстровані в базі даних вокзалу.</p>
+            </div>
+        </div>
+
+        <div th:if="${activeTab == 'number'}" class="action-card">
+            <h2><i class="fa-solid fa-magnifying-glass"></i> Відомості за номером поїзда</h2>
+            <form method="get" action="/" class="form-inline">
+                <input type="hidden" name="tab" value="number">
+                <div class="form-group" style="min-width: 250px;">
+                    <label>Введіть номер рейсу:</label>
+                    <input type="text" name="searchNumber" th:value="${searchNumber}" placeholder="Наприклад: 105К" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Знайти</button>
+            </form>
+        </div>
+
+        <div th:if="${activeTab == 'destination'}" class="action-card">
+            <h2><i class="fa-solid fa-city"></i> Рейси до станції призначення</h2>
+            <form method="get" action="/" class="form-inline">
+                <input type="hidden" name="tab" value="destination">
+                <div class="form-group" style="min-width: 250px;">
+                    <label>Станція призначення:</label>
+                    <input type="text" name="searchDestination" th:value="${searchDestination}" placeholder="Наприклад: Львів" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Показати</button>
+            </form>
+        </div>
+
+        <div th:if="${activeTab == 'add'}" class="action-card">
+            <h2><i class="fa-solid fa-keyboard"></i> Початкове введення відомостей до системи</h2>
+            <form method="post" action="/add">
+                <div class="form-grid-row">
+                    <div class="form-group">
+                        <label>Номер поїзда</label>
+                        <input type="text" name="trainNumber" required placeholder="092Л">
+                    </div>
+                    <div class="form-group">
+                        <label>Звідки (Відправлення)</label>
+                        <input type="text" name="fromStation" required placeholder="Львів">
+                    </div>
+                    <div class="form-group">
+                        <label>Куди (Призначення)</label>
+                        <input type="text" name="destinationStation" required placeholder="Київ">
+                    </div>
+                    <div class="form-group">
+                        <label>Відправлення</label>
+                        <input type="time" name="departureTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Прибуття</label>
+                        <input type="time" name="arrivalTime" required>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fa-solid fa-circle-check"></i> Зберегти дані
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <div class="board-title">
+        <i class="fa-solid fa-network-wired"></i> Інформаційне табло розкладу рейсів
+    </div>
+
+    <div class="table-wrapper">
+        <table class="train-table">
+            <thead>
+            <tr>
+                <th style="width: 5%">№</th>
+                <th style="width: 12%">Поїзд</th>
+                <th style="width: 35%">Маршрут прямування</th>
+                <th style="width: 15%">Відправлення</th>
+                <th style="width: 15%">Прибуття</th>
+                <th style="width: 13%">Платформа</th>
+                <th style="width: 5%; text-align: center;">Дія</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="train, iterStat : ${trains}">
+                <td style="font-weight: 600; color: #64748b; padding-left: 20px;" th:text="${iterStat.index + 1}">1</td>
+
+                <td><span class="train-badge" th:text="${train.trainNumber}">105К</span></td>
+                <td>
+                            <span class="route-text">
+                                <span th:text="${train.fromStation}">Київ</span>
+                                <span class="route-arrow">➡️</span>
+                                <span th:text="${train.destinationStation}">Львів</span>
+                            </span>
+                </td>
+                <td><span class="time-dep" th:text="${train.departureTime}">21:15</span></td>
+                <td><span class="time-arr" th:text="${train.arrivalTime}">05:45</span></td>
+
+                <td>
+                            <span style="color: #003566; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-door-open" style="color: #ffc300; font-size: 13px;"></i>
+                                <span th:text="${train.trackNumber}">Пл. 1, кол. 2</span>
+                            </span>
+                </td>
+
+                <td style="text-align: center;">
+                    <form method="post" action="/delete" style="display:inline;">
+                        <input type="hidden" name="trainNumber" th:value="${train.trainNumber}">
+                        <input type="hidden" name="tab" th:value="${activeTab}">
+                        <button type="submit" class="btn-delete">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+
+            <tr th:if="${trains.isEmpty()}">
+                <td colspan="7" class="no-data">
+                    <i class="fa-solid fa-rectangle-xmark"></i> Жодного рейсу не знайдено за вказаними критеріями.
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>
